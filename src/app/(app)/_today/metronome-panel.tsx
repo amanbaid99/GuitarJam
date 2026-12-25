@@ -21,6 +21,11 @@ const settingsStore = createLocalStore<Settings>(
   DEFAULTS,
 )
 
+/** Sets the metronome's tempo from elsewhere (a song's tempo ladder). */
+export function setMetronomeBpm(bpm: number) {
+  settingsStore.set({ ...settingsStore.get(), bpm: clampBpm(bpm) })
+}
+
 export function MetronomePanel() {
   const settings = settingsStore.useValue()
   const { bpm, beatsPerBar, accent } = settings

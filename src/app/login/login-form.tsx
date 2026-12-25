@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link"
-import { useActionState, useState } from "react"
+import { useActionState, useEffect, useState } from "react"
 import { requestAccess, sendLink, signOut, verifyCode, type LoginState, type RequestState } from "./actions"
 
 const initial: LoginState = { step: "email" }
@@ -15,17 +15,7 @@ export function LoginForm({ linkError, accessError, serviceError }: Props) {
 
   if (requesting !== null) return <RequestForm email={requesting} onBack={() => setRequesting(null)} />
 
-  if (serviceError) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p role="alert">My Jamm couldn’t verify your session. Try reconnecting.</p>
-        <Link href="/repertoire" prefetch={false} className="btn-primary">Try again</Link>
-        <form action={signOut}>
-          <button type="submit" className="btn-ghost w-full">Sign out</button>
-        </form>
-      </div>
-    )
-  }
+  if (serviceError) return <ServiceError />
 
   if (accessError) {
     return (
@@ -168,5 +158,46 @@ function RequestForm({ email, onBack }: { email: string; onBack: () => void }) {
         Back to sign in
       </button>
     </form>
+  )
+}
+
+const RETRY_KEY = "myjamm-auto-retry"
+const RETRY_WINDOW_MS = 60_000
+
+/**
+ * "Couldn't verify your session" is almost always a moment where the session
+ * was being refreshed. Try once by ourselves; only ask if that fails too.
+ */
+function ServiceError() {
+  // Starts as "Reconnecting…" on the server and the phone alike; the effect decides.
+  const [retrying, setRetrying] = useState(true)
+
+  useEffect(() => {
+    const last = Number(sessionStorage.getItem(RETRY_KEY) ?? 0)
+    if (Date.now() - last < RETRY_WINDOW_MS) {
+      // Already tried a moment ago: show the buttons instead of looping.
+      const show = setTimeout(() => setRetrying(false), 0)
+      return () => clearTimeout(show)
+    }
+    sessionStorage.setItem(RETRY_KEY, String(Date.now()))
+    const retry = setTimeout(() => window.location.replace("/repertoire"), 600)
+    const giveUp = setTimeout(() => setRetrying(false), 8000)
+    return () => {
+      clearTimeout(retry)
+      clearTimeout(giveUp)
+    }
+  }, [])
+
+  if (retrying) {
+    return <p role="status" className="text-muted">Reconnecting…</p>
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <p role="alert">My Jamm couldn’t verify your session. Check your connection and try again.</p>
+      <Link href="/repertoire" prefetch={false} className="btn-primary">Try again</Link>
+      <form action={signOut}>
+        <button type="submit" className="btn-ghost w-full">Sign out</button>
+      </form>
+    </div>
   )
 }

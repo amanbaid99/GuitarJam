@@ -1,5 +1,6 @@
 import { noDashesPure } from "./text"
 import { findChords, parseChord, suggestGroup } from "@/lib/theory"
+import { titleKey } from "@/lib/songs"
 
 /** What the vision model returns for one song. */
 export type RawImportedSong = {
@@ -77,7 +78,7 @@ export function stripLyrics(text: string): { text: string; removed: boolean } {
   return { text: kept.join("\n"), removed }
 }
 
-const norm = (s: string) => s.trim().toLowerCase().replace(/\s+/g, " ")
+const norm = titleKey
 
 /**
  * Tidies what the model read: trims, removes dashes and lyrics, suggests a

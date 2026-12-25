@@ -1,6 +1,7 @@
 "use client"
 
 import { useMemo, useState, useTransition } from "react"
+import { ChordDiagramRow } from "@/components/chord-diagram"
 import { LyricsView } from "@/components/lyrics-view"
 import { chartView, playLabel } from "@/lib/song-view"
 import { capoOptions, extractChords, keyName, numberOf, transposeText } from "@/lib/theory"
@@ -86,6 +87,13 @@ export function ChordTools({ chords, lyrics, keyCapo, familyKey, savedTranspose,
         <div className="rounded-2xl bg-bg p-4">
           <LyricsView text={view.lyrics} />
         </div>
+      )}
+
+      {(view.chords || view.lyrics) && (
+        <ChordDiagramRow
+          text={[view.chords, view.lyrics?.match(/\[[^\]]+\]/g)?.join(" ")].filter(Boolean).join(" ")}
+          label={effectiveCapo ? `Chord shapes (capo ${effectiveCapo})` : "Chord shapes"}
+        />
       )}
 
       {numbers.length > 0 && original.writtenKey && (

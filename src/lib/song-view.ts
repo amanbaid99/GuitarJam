@@ -82,3 +82,23 @@ export function playLabel(view: ChartView): string {
 export function soundingKeyName(view: ChartView): string | null {
   return view.soundingKey ? keyName(view.soundingKey) : null
 }
+
+/**
+ * The chords of a song as you play it (your capo and key): the chart, then
+ * any chords written in your lyrics. Only chord text, never the words.
+ */
+export function playedChords(song: {
+  chords: string | null
+  lyrics: string | null
+  key_capo: string | null
+  my_capo: number | null
+  my_transpose: number
+}): string | null {
+  const view = chartView({
+    chords: song.chords, lyrics: song.lyrics, keyCapo: song.key_capo,
+    familyKey: null, capo: song.my_capo, transpose: song.my_transpose,
+  })
+  const lyricChords = view.lyrics?.match(/\[[^\]]+\]/g)?.map((c) => c.slice(1, -1)).join(" ")
+  const text = [view.chords, lyricChords].filter(Boolean).join("\n")
+  return text || null
+}

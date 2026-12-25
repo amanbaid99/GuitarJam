@@ -4,6 +4,8 @@ import { getPracticeSongs } from "@/lib/data"
 import { MetronomePanel } from "../_today/metronome-panel"
 import { planSession } from "../_today/actions"
 import { Planner } from "../_today/planner"
+import { ProgressCard } from "./progress-card"
+import { SkillsCard } from "./skills-card"
 
 export const metadata = { title: "Practice" }
 
@@ -14,8 +16,14 @@ export default function PracticePage({ searchParams }: PageProps<"/practice">) {
   return (
     <main className="flex flex-col gap-5">
       <h1 className="text-3xl font-bold tracking-tight">Practice</h1>
+      <Suspense fallback={<div className="card h-40 animate-pulse" />}>
+        <ProgressCard />
+      </Suspense>
       <Suspense fallback={<div className="card h-56 animate-pulse" />}>
         <Content searchParams={searchParams} />
+      </Suspense>
+      <Suspense fallback={null}>
+        <SkillsCard />
       </Suspense>
       <details className="card">
         <summary className="cursor-pointer font-semibold">Metronome</summary>

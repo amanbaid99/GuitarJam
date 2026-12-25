@@ -11,6 +11,7 @@ export type EditorSong = {
   family_name: string | null
   difficulty: string | null
   status: string
+  last_practised?: string | null
 }
 
 export type EditorDraft = {

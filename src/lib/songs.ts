@@ -47,6 +47,40 @@ export function lastPractisedLabel(lastISO: string | null, todayISO: string): st
   return `${Math.floor(days / 30)} months ago`
 }
 
+/** Title for matching duplicates: case, spacing and punctuation do not count. */
+export function titleKey(title: string): string {
+  return title.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’`]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, " ").trim()
+}
+
+/** The song already in the library with the same title, if any. */
+export function findDuplicate<T extends { title: string }>(title: string, songs: T[]): T | null {
+  const key = titleKey(title)
+  return key ? (songs.find((s) => titleKey(s.title) === key) ?? null) : null
+}
+
+/** Songs you know and have not played for this many days get a nudge. */
+export const RUSTY_AFTER_DAYS = 21
+
+/** Known (Can play or Polished) and not played for 3 weeks, or never played in the app. */
+export function isRusty(song: { status: string; last_practised: string | null }, today: string): boolean {
+  if (song.status !== "can_play" && song.status !== "polished") return false
+  return !song.last_practised || daysBetween(song.last_practised, today) >= RUSTY_AFTER_DAYS
+}
+
+type UpNextSong = { id: string; title: string; status: string; last_practised: string | null }
+
+/**
+ * What to play next: the song you are learning (least recently touched first)
+ * and one song you know that is getting rusty (oldest first, never played first).
+ */
+export function upNext<T extends UpNextSong>(songs: T[], today: string): { learning: T | null; rusty: T | null } {
+  const oldest = (a: T, b: T) =>
+    (a.last_practised ?? "").localeCompare(b.last_practised ?? "") || a.title.localeCompare(b.title)
+  const learning = songs.filter((s) => s.status === "learning").sort(oldest)[0] ?? null
+  const rusty = songs.filter((s) => isRusty(s, today)).sort(oldest)[0] ?? null
+  return { learning, rusty }
+}
+
 export type SongFilters = {
   /** "known" = Can play or Polished. */
   status: SongStatus | "all" | "known"

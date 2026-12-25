@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState, useTransition } from "react"
+import { ChordDiagramRow } from "@/components/chord-diagram"
 import { todayISO } from "@/lib/dates"
 import { createLocalStore } from "@/lib/local-store"
 import { PLAN_MINUTES, planSchema, planTotal, type Plan, type PlanMinutes } from "@/lib/plan/types"
@@ -291,6 +292,7 @@ function PlanRunner({
             <div className="rounded-xl border border-border p-3">
               <p className="text-sm text-muted">{songTitle}</p>
               <p className="font-mono text-base whitespace-pre-wrap">{chords}</p>
+              <div className="mt-3"><ChordDiagramRow text={chords} /></div>
             </div>
           )}
           <div className="grid grid-cols-2 gap-2">

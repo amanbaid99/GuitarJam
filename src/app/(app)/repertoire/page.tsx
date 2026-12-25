@@ -1,6 +1,8 @@
 import Link from "next/link"
 import { Suspense } from "react"
 import { getGoToSet, getLibrary } from "@/lib/data"
+import { todayISO } from "@/lib/dates"
+import { lastPractisedLabel, upNext } from "@/lib/songs"
 import { SeedButton } from "../seed-button"
 import { RepertoireView } from "./repertoire-view"
 
@@ -44,13 +46,45 @@ async function Repertoire({ searchParams }: { searchParams: PageProps<"/repertoi
   }
 
   const goTo = await getGoToSet()
+  const today = todayISO()
+  const next = upNext(lib.songs, today)
   return (
     <>
-      <section aria-label="Quick actions" className="card grid gap-2 sm:grid-cols-2">
-        <Link href="/jam" className="btn-primary">Start a jam</Link>
-        <Link href={goTo ? `/perform/set/${goTo}` : "/sets#my-sets"} className="btn-ghost">
-          {goTo ? "Play my go-to set" : "Choose a set"}
-        </Link>
+      <section aria-label="Up next" className="card flex flex-col gap-3">
+        {(next.learning || next.rusty) && (
+          <ul className="flex flex-col divide-y divide-border">
+            {next.learning && (
+              <li>
+                <Link href={`/repertoire/${next.learning.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-muted">Learning</span>
+                    <span className="block truncate text-lg font-semibold">{next.learning.title}</span>
+                  </span>
+                  <span className="shrink-0 text-sm text-muted">{lastPractisedLabel(next.learning.last_practised, today)}</span>
+                </Link>
+              </li>
+            )}
+            {next.rusty && (
+              <li>
+                <Link href={`/repertoire/${next.rusty.id}`} className="flex min-h-14 items-center justify-between gap-3 py-2">
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-muted">Keep it fresh</span>
+                    <span className="block truncate text-lg font-semibold">{next.rusty.title}</span>
+                  </span>
+                  <span className="shrink-0 text-sm text-muted">
+                    {next.rusty.last_practised ? lastPractisedLabel(next.rusty.last_practised, today) : "Not played here yet"}
+                  </span>
+                </Link>
+              </li>
+            )}
+          </ul>
+        )}
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Link href="/jam" className="btn-primary">Start a jam</Link>
+          <Link href={goTo ? `/perform/set/${goTo}` : "/sets#my-sets"} className="btn-ghost">
+            {goTo ? "Play my go-to set" : "Choose a set"}
+          </Link>
+        </div>
       </section>
       <RepertoireView families={lib.families} songs={lib.songs} initiallyTagging={tag} />
     </>

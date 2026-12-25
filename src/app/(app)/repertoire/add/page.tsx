@@ -21,6 +21,6 @@ export default function AddSongPage() {
 }
 
 async function Content() {
-  const { families } = await getAddSongData()
-  return <AddSong families={families} />
+  const { families, songs } = await getAddSongData()
+  return <AddSong families={families} existing={songs} />
 }

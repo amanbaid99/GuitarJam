@@ -8,6 +8,7 @@ import { groupFor, lastPositions } from "@/lib/groups-server"
 import { SONG_LANGUAGES } from "@/lib/song-languages"
 import { songEditSchema } from "@/lib/song-schema"
 import { createClient } from "@/lib/neon/server"
+import { todayISO } from "@/lib/dates"
 
 export type ActionResult = { ok: true } | { ok: false; error: string }
 
@@ -183,6 +184,39 @@ export async function tagSongs(ids: string[], language: string | null): Promise<
     p_language: input.data.language,
   })
   if (error) return { ok: false, error: "Could not update the song tags." }
+  refresh()
+  return { ok: true }
+}
+
+/** The tempo you are aiming for on this song, or null to clear it. */
+export async function setTargetBpm(id: string, bpm: number | null): Promise<ActionResult> {
+  await requireUser()
+  const parsed = z.object({ id: z.uuid(), bpm: z.number().int().min(30).max(260).nullable() }).safeParse({ id, bpm })
+  if (!parsed.success) return { ok: false, error: "Pick a tempo between 30 and 260 BPM." }
+
+  const supabase = await createClient()
+  const { error } = await supabase.from("songs").update({ target_bpm: parsed.data.bpm }).eq("id", id)
+  if (error) return { ok: false, error: error.message }
+  refresh()
+  return { ok: true }
+}
+
+const drillSchema = z.object({
+  song_id: z.uuid().nullable(),
+  from_chord: z.string().trim().min(1).max(12),
+  to_chord: z.string().trim().min(1).max(12),
+  changes: z.number().int().min(0).max(300),
+})
+
+/** One-minute changes: how many clean switches between two chords you made in a minute. */
+export async function saveChangeDrill(input: z.input<typeof drillSchema>): Promise<ActionResult> {
+  await requireUser()
+  const parsed = drillSchema.safeParse(input)
+  if (!parsed.success) return { ok: false, error: "Enter how many changes you made (0 to 300)." }
+
+  const supabase = await createClient()
+  const { error } = await supabase.from("change_drills").insert({ ...parsed.data, date: todayISO() })
+  if (error) return { ok: false, error: error.message }
   refresh()
   return { ok: true }
 }

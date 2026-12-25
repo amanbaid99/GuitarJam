@@ -26,6 +26,7 @@ Stack: Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind 4, Neon
 - [x] Songs is the home screen; tabs are Songs, Sets, Practice, Settings (Add is the + button on Songs). The metronome sits at the bottom of Practice (and at /metronome). Progress and session logging hidden for now
 - [x] Design pass: one main action per screen (Add is a plain tab), chip filters with a Select mode for tagging, jam extras under Customize, performance mode display options behind one Aa button with the same exit everywhere, readable screen-awake label and End of set, one look per song status, 3:1 input edges and darker light-mode green
 - [x] Apple guidelines pass: status bar follows the theme, back links below the tabs, Match system background (default), text follows the iPhone text size, filled icon on the current tab, visible keyboard focus, Reduce Motion respected in performance mode
+- [x] Learning tools: chord diagrams on the song page and in practice blocks, warm-ups from the song you are learning, this week and weeks in a row on Practice, skills checklist with a focus skill, song tempo ladder (70/85/100%), one-minute chord changes with your best and history, You know / Learning / To learn strip and Up next on Songs, duplicate check and a starting stage when adding, Run through first on sets. Schema: `neon/003_learning.sql`
 - [ ] Step 10: installable app, icons, polish
 
 ## Run locally
@@ -42,6 +43,7 @@ Checks: `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
 
 ```
 neon/001_app.sql       app schema, membership functions and row-level security
+neon/003_learning.sql  song tempo and one-minute chord change drills
 supabase/migrations/  historical schema for the old backend
 src/proxy.ts          redirects signed-out visitors to /login
 src/lib/neon/         server-side Neon Auth and PostgREST clients

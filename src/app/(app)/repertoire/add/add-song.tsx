@@ -11,13 +11,48 @@ import { GroupPicker, suggestedGroupId } from "@/components/group-picker"
 import { LyricsView } from "@/components/lyrics-view"
 import type { ImportedSong } from "@/lib/import/clean"
 import { parsePastedSheet, type PastedSong } from "@/lib/import/paste"
-import { DIFFICULTY_LABEL, HINT_MAX, STATUS_LABEL, STYLE_LABEL, type Family } from "@/lib/songs"
+import { DIFFICULTY_LABEL, HINT_MAX, STATUS_LABEL, STYLE_LABEL, findDuplicate, type Family } from "@/lib/songs"
 import { addSongs, importScreenshot } from "./actions"
 
 type Props = { families: Family[] }
+type Existing = { id: string; title: string }[]
 type Tab = "paste" | "screenshot" | "manual"
 
-export function AddSong({ families }: Props) {
+// Where a new song starts. Polished is set later, from the song page.
+const STARTS = [
+  ["learning", "Learning now"],
+  ["want_to_learn", "Someday"],
+  ["can_play", "I can play it"],
+] as const satisfies readonly (readonly [SongStatus, string])[]
+
+function StartingStatus({ value, onChange }: { value: SongStatus; onChange: (s: SongStatus) => void }) {
+  return (
+    <fieldset className="flex flex-col gap-1.5">
+      <legend className="mb-1.5 text-sm text-muted">When are you learning it?</legend>
+      <div className="grid grid-cols-3 gap-2">
+        {STARTS.map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={value === id} onClick={() => onChange(id)} className="chip px-2">
+            {label}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+/** "You already have this song": a link to it, but adding a second version is still allowed. */
+function DuplicateNote({ title, existing }: { title: string; existing: Existing }) {
+  const match = findDuplicate(title, existing)
+  if (!match) return null
+  return (
+    <p role="status" className="rounded-2xl border border-field-border bg-surface-2 px-4 py-3 text-sm">
+      You already have <Link href={`/repertoire/${match.id}`} className="font-semibold text-accent underline underline-offset-4">{match.title}</Link>.
+      Add it again only if this is a different version.
+    </p>
+  )
+}
+
+export function AddSong({ families, existing }: Props & { existing: Existing }) {
   const [tab, setTab] = useState<Tab>("paste")
   return (
     <div className="flex flex-col gap-4">
@@ -44,9 +79,9 @@ export function AddSong({ families }: Props) {
         ))}
       </div>
       {tab === "paste" ? (
-        <PasteImport families={families} />
+        <PasteImport families={families} existing={existing} />
       ) : tab === "manual" ? (
-        <ManualForm families={families} />
+        <ManualForm families={families} existing={existing} />
       ) : (
         <ScreenshotImport families={families} />
       )}
@@ -63,8 +98,10 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   )
 }
 
-function ManualForm({ families }: { families: Family[] }) {
+function ManualForm({ families, existing }: { families: Family[]; existing: Existing }) {
   const router = useRouter()
+  const [title, setTitle] = useState("")
+  const [status, setStatus] = useState<SongStatus>("learning")
   const [chords, setChords] = useState("")
   // null = follow the suggestion from the chords; a value = you picked one.
   const [picked, setPicked] = useState<string | null>(null)
@@ -82,7 +119,7 @@ function ManualForm({ families }: { families: Family[] }) {
           title: v("title"),
           artist: v("artist"),
           language: (v("language") || null) as SongLanguage | null,
-          status: v("status") as SongStatus,
+          status,
           difficulty: v("difficulty") as never,
           style: v("style") as never,
           family_id: familyId,
@@ -102,11 +139,13 @@ function ManualForm({ families }: { families: Family[] }) {
   return (
     <form action={submit} className="card flex flex-col gap-4">
       <Field label="Title">
-        <input name="title" required maxLength={200} className="field" />
+        <input name="title" value={title} onChange={(e) => setTitle(e.target.value)} required maxLength={200} className="field" />
       </Field>
+      <DuplicateNote title={title} existing={existing} />
       <Field label="Artist">
         <input name="artist" maxLength={200} className="field" />
       </Field>
+      <StartingStatus value={status} onChange={setStatus} />
       <SongLanguageField />
       <Field label="Chords (sections welcome: Verse: Em D C)">
         <textarea
@@ -119,15 +158,6 @@ function ManualForm({ families }: { families: Family[] }) {
       </Field>
       <GroupPicker groups={families} chords={chords} value={familyId} onChange={setPicked} />
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Status">
-          <select name="status" defaultValue="learning" className="field">
-            {SONG_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABEL[s]}
-              </option>
-            ))}
-          </select>
-        </Field>
         <Field label="Key / capo">
           <input name="key_capo" maxLength={100} placeholder="Capo 3" className="field" />
         </Field>
@@ -402,7 +432,7 @@ function ScreenshotImport({ families }: Props) {
  * Paste a chord sheet copied from a chord site. Read by the app itself (no AI),
  * so chords come out exactly as written, lined up over the words.
  */
-function PasteImport({ families }: { families: Family[] }) {
+function PasteImport({ families, existing }: { families: Family[]; existing: Existing }) {
   const router = useRouter()
   const [text, setText] = useState("")
   const [song, setSong] = useState<PastedSong | null>(null)
@@ -493,29 +523,20 @@ function PasteImport({ families }: { families: Family[] }) {
         <Field label="Title">
           <input value={song.title} onChange={(e) => edit({ title: e.target.value })} required maxLength={200} className="field" />
         </Field>
+        <DuplicateNote title={song.title} existing={existing} />
         <Field label="Artist">
           <input value={song.artist ?? ""} onChange={(e) => edit({ artist: e.target.value })} maxLength={200} className="field" />
         </Field>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Key / capo">
-            <input
-              value={song.key_capo ?? ""}
-              onChange={(e) => edit({ key_capo: e.target.value })}
-              placeholder="Capo 3"
-              maxLength={100}
-              className="field"
-            />
-          </Field>
-          <Field label="Status">
-            <select value={status} onChange={(e) => setStatus(e.target.value as SongStatus)} className="field">
-              {SONG_STATUSES.map((st) => (
-                <option key={st} value={st}>
-                  {STATUS_LABEL[st]}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
+        <Field label="Key / capo">
+          <input
+            value={song.key_capo ?? ""}
+            onChange={(e) => edit({ key_capo: e.target.value })}
+            placeholder="Capo 3"
+            maxLength={100}
+            className="field"
+          />
+        </Field>
+        <StartingStatus value={status} onChange={setStatus} />
         <SongLanguageField value={language} onChange={setLanguage} />
         <GroupPicker groups={families} chords={song.chords ?? ""} value={familyId} onChange={setPicked} />
         <Field label="Chords by section">

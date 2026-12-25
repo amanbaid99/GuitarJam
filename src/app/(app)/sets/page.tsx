@@ -1,5 +1,6 @@
 import { Suspense } from "react"
 import { getSetsData } from "@/lib/data"
+import { todayISO } from "@/lib/dates"
 import { GroupsView } from "./groups-view"
 import { SetsView } from "./sets-view"
 
@@ -28,7 +29,7 @@ async function Sets() {
   return (
     <div className="flex flex-col gap-8">
       <GroupsView groups={data.groups} other={data.other} waiting={data.waiting} />
-      <SetsView sets={data.sets} songs={data.songs} />
+      <SetsView sets={data.sets} songs={data.songs} today={todayISO()} />
     </div>
   )
 }

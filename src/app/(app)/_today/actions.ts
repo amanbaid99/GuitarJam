@@ -9,6 +9,7 @@ import { coachPlan, type CoachInput } from "@/lib/plan/coach"
 import { templatePlan } from "@/lib/plan/template"
 import { PLAN_MINUTES, type Plan, type PlanMinutes } from "@/lib/plan/types"
 import { createClient } from "@/lib/neon/server"
+import { playedChords } from "@/lib/song-view"
 
 export type PlanResult =
   | { ok: true; plan: Plan; source: "ai" | "template"; note?: string }
@@ -19,7 +20,7 @@ async function planInput(minutes: PlanMinutes): Promise<CoachInput> {
   const supabase = await createClient()
   const today = todayISO()
   const [songs, skills, families, sessions] = await Promise.all([
-    supabase.from("songs").select("id, title, status, family_id, last_practised"),
+    supabase.from("songs").select("id, title, status, family_id, last_practised, chords, lyrics, key_capo, my_capo, my_transpose"),
     supabase.from("skills").select("area, name, level, is_focus"),
     supabase.from("families").select("id, name"),
     supabase
@@ -36,7 +37,10 @@ async function planInput(minutes: PlanMinutes): Promise<CoachInput> {
     minutes,
     today,
     focusSkill: skills.data?.find((s) => s.is_focus)?.name ?? null,
-    songs: songs.data ?? [],
+    songs: (songs.data ?? []).map(({ chords, lyrics, key_capo, my_capo, my_transpose, ...song }) => ({
+      ...song,
+      chords: playedChords({ chords, lyrics, key_capo, my_capo, my_transpose }),
+    })),
     recentSessionDates: recent.map((s) => s.date),
     skills: skills.data ?? [],
     familyNames: Object.fromEntries((families.data ?? []).map((f) => [f.id, f.name])),

@@ -3,6 +3,9 @@ import { requireUser } from "@/lib/auth"
 import { withoutLeftoverGroups } from "@/lib/groups-server"
 import { loadSetSongs } from "@/lib/sets/load"
 import { createClient } from "@/lib/neon/server"
+import { playedChords } from "@/lib/song-view"
+import { addDays, todayISO } from "@/lib/dates"
+import { progressOf } from "@/lib/progress"
 
 export async function getLibrary() {
   const user = await requireUser()
@@ -65,16 +68,23 @@ export async function getSetsData() {
 export async function getPracticeSongs() {
   await requireUser()
   const supabase = await createClient()
-  const { data, error } = await supabase.from("songs").select("id, title, chords").order("title")
+  const { data, error } = await supabase
+    .from("songs")
+    .select("id, title, chords, lyrics, key_capo, my_capo, my_transpose")
+    .order("title")
   if (error) return { ok: false, error: error.message } as const
-  return { ok: true, songs: data ?? [] } as const
+  // Chords as you play them, so the plan shows your shapes, not the written ones.
+  return { ok: true, songs: (data ?? []).map((s) => ({ id: s.id, title: s.title, chords: playedChords(s) })) } as const
 }
 
 export async function getAddSongData() {
   await requireUser()
   const supabase = await createClient()
-  const { data } = await supabase.from("families").select("*").order("position").order("created_at")
-  return { families: data ?? [] }
+  const [families, songs] = await Promise.all([
+    supabase.from("families").select("*").order("position").order("created_at"),
+    supabase.from("songs").select("id, title"),
+  ])
+  return { families: families.data ?? [], songs: songs.data ?? [] }
 }
 
 export async function getAccount() {
@@ -98,4 +108,31 @@ export async function getGoToSet() {
   const db = await createClient()
   const { data } = await db.from("sets").select("id, song_ids").eq("name", "Go-to set").order("created_at").limit(1).maybeSingle()
   return data?.song_ids.length ? data.id : null
+}
+
+/** Sessions from the last half year, for the week summary, streak and recent songs. */
+export async function getProgress() {
+  await requireUser()
+  const db = await createClient()
+  const today = todayISO()
+  const { data, error } = await db
+    .from("sessions")
+    .select("date, minutes, created_at, session_songs(songs(id, title))")
+    .gte("date", addDays(today, -182))
+    .order("date", { ascending: false })
+    .order("created_at", { ascending: false })
+  if (error) return { ok: false, error: error.message } as const
+  const sessions = data ?? []
+  const recent = new Map<string, string>()
+  for (const s of sessions) {
+    for (const row of s.session_songs ?? []) {
+      if (row.songs && !recent.has(row.songs.id)) recent.set(row.songs.id, row.songs.title)
+    }
+  }
+  return {
+    ok: true,
+    today,
+    progress: progressOf(sessions, today),
+    recentSongs: [...recent].slice(0, 5).map(([id, title]) => ({ id, title })),
+  } as const
 }

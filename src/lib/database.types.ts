@@ -15,6 +15,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      change_drills: {
+        Row: {
+          changes: number
+          created_at: string
+          date: string
+          from_chord: string
+          id: string
+          song_id: string | null
+          to_chord: string
+          user_id: string
+        }
+        Insert: {
+          changes: number
+          created_at?: string
+          date?: string
+          from_chord: string
+          id?: string
+          song_id?: string | null
+          to_chord: string
+          user_id?: string
+        }
+        Update: {
+          changes?: number
+          created_at?: string
+          date?: string
+          from_chord?: string
+          id?: string
+          song_id?: string | null
+          to_chord?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "change_drills_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       families: {
         Row: {
           created_at: string
@@ -182,6 +223,7 @@ export type Database = {
           last_practised: string | null
           language: "hindi" | "english" | null
           lyrics: string | null
+          target_bpm: number | null
           my_capo: number | null
           my_transpose: number
           needs_verify: boolean
@@ -205,6 +247,7 @@ export type Database = {
           last_practised?: string | null
           language?: "hindi" | "english" | null
           lyrics?: string | null
+          target_bpm?: number | null
           my_capo?: number | null
           my_transpose?: number
           needs_verify?: boolean
@@ -228,6 +271,7 @@ export type Database = {
           last_practised?: string | null
           language?: "hindi" | "english" | null
           lyrics?: string | null
+          target_bpm?: number | null
           my_capo?: number | null
           my_transpose?: number
           needs_verify?: boolean

@@ -3,7 +3,10 @@ import {
   NO_FILTERS,
   daysBetween,
   groupByFamily,
+  findDuplicate,
+  isRusty,
   lastPractisedLabel,
+  upNext,
   matchesFilters,
   sortSongs,
   type Family,
@@ -28,6 +31,7 @@ const song = (over: Partial<Song>): Song => ({
   last_practised: null,
   language: null,
   lyrics: null,
+  target_bpm: null,
   my_capo: null,
   my_transpose: 0,
   group_position: null,
@@ -136,5 +140,40 @@ describe("sortSongs", () => {
   it("filters songs you know", () => {
     expect(matchesFilters(song({ status: "polished" }), { ...NO_FILTERS, status: "known" })).toBe(true)
     expect(matchesFilters(song({ status: "learning" }), { ...NO_FILTERS, status: "known" })).toBe(false)
+  })
+})
+
+describe("upNext", () => {
+  const today = "2026-12-23"
+  it("picks the learning song touched longest ago and the rustiest known song", () => {
+    const songs = [
+      song({ title: "L1", status: "learning", last_practised: "2026-12-20" }),
+      song({ title: "L2", status: "learning", last_practised: "2026-12-01" }),
+      song({ title: "Fresh", status: "can_play", last_practised: "2026-12-20" }),
+      song({ title: "Old", status: "polished", last_practised: "2026-10-01" }),
+      song({ title: "Older", status: "can_play", last_practised: "2026-09-01" }),
+      song({ title: "Someday", status: "want_to_learn" }),
+    ]
+    const next = upNext(songs, today)
+    expect(next.learning?.title).toBe("L2")
+    expect(next.rusty?.title).toBe("Older")
+  })
+
+  it("treats never played as rustiest and returns nulls when nothing fits", () => {
+    expect(upNext([song({ title: "B", last_practised: "2026-01-01" }), song({ title: "A" })], today).rusty?.title).toBe("A")
+    expect(upNext([song({ title: "Fresh", last_practised: "2026-12-22" })], today)).toEqual({ learning: null, rusty: null })
+    expect(isRusty({ status: "can_play", last_practised: "2026-12-02" }, today)).toBe(true)
+    expect(isRusty({ status: "learning", last_practised: null }, today)).toBe(false)
+  })
+})
+
+describe("findDuplicate", () => {
+  it("matches titles regardless of case, spacing, accents and punctuation", () => {
+    const lib = [{ title: "Tum Hi Ho" }, { title: "Don't Stop Me Now" }, { title: "Café" }]
+    expect(findDuplicate("  tum hi  ho ", lib)?.title).toBe("Tum Hi Ho")
+    expect(findDuplicate("Dont stop me now!", lib)?.title).toBe("Don't Stop Me Now")
+    expect(findDuplicate("cafe", lib)?.title).toBe("Café")
+    expect(findDuplicate("Tum Hi Ho Reprise", lib)).toBeNull()
+    expect(findDuplicate("   ", lib)).toBeNull()
   })
 })

@@ -1,3 +1,4 @@
+import { chordShape, extractChords } from "@/lib/theory"
 import { daysBetween } from "@/lib/songs"
 import type { Plan, PlanBlock, PlanInput, PlanMinutes } from "./types"
 
@@ -11,6 +12,29 @@ const SPLITS: Record<PlanMinutes, number[]> = {
 
 const ROTATE_AFTER_DAYS = 21
 const START_BPM = 70
+
+/** "x32010": low E to high e, x for muted. Frets above 9 go in brackets. */
+export function fretString(frets: number[]): string {
+  return frets.map((f) => (f < 0 ? "x" : f > 9 ? `(${f})` : String(f))).join("")
+}
+
+/**
+ * Warm up on the changes you are about to need: the first few chords of the
+ * song you are learning, with their shapes. Falls back to G, C and D.
+ */
+export function warmUp(song: { id: string; title: string; chords?: string | null } | null): PlanBlock & { label: string } {
+  const names = song?.chords ? extractChords(song.chords).filter((n) => chordShape(n)).slice(0, 4) : []
+  if (!song || names.length < 2) return { label: "Warm-up", minutes: 0, instruction: WARM_UP }
+  const steps = names.map((n) => `${n} (${fretString(chordShape(n)!.frets)})`)
+  return {
+    label: `Warm-up: ${song.title} changes`.slice(0, 60),
+    minutes: 0,
+    instruction:
+      `Tune up. Then change ${steps.join(" to ")}, and back to ${names[0]}, 4 beats each, slow and clean. ` +
+      `These are the changes in ${song.title}.`,
+    song_id: song.id,
+  }
+}
 
 const WARM_UP =
   "Tune with the built-in tuner. Then change G (320003) to C (x32010) to D (xx0232), " +
@@ -73,7 +97,7 @@ export function templatePlan(input: PlanInput): Plan {
   const rotation = pickRotationSong(input, focus?.id)
   const restarting = isRestarting(input)
 
-  const blocks: PlanBlock[] = [{ label: "Warm-up", minutes: split[0], instruction: WARM_UP }]
+  const blocks: PlanBlock[] = [{ ...warmUp(focus), minutes: split[0] }]
 
   if (input.minutes === 10) {
     blocks.push({

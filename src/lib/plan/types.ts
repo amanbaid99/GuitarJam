@@ -30,6 +30,8 @@ export type PlanInput = {
     status: string
     family_id: string | null
     last_practised: string | null
+    /** Chords as you play them (your capo and key), when the song has any. */
+    chords?: string | null
   }[]
   /** Dates (YYYY-MM-DD) of sessions in the last 14 days. */
   recentSessionDates: string[]

@@ -2,6 +2,7 @@ import "server-only"
 import { z } from "zod"
 import { AI_FAILURE_MESSAGE, chatJson, noDashes, type ChatJsonOptions } from "@/lib/ai/openrouter"
 import { daysBetween } from "@/lib/songs"
+import { extractChords } from "@/lib/theory"
 import { templatePlan } from "./template"
 import { planSchema, type Plan, type PlanInput } from "./types"
 
@@ -22,6 +23,7 @@ Gaps: lead (pentatonic, bends), fingerstyle, theory, playing by ear.
 Plan ONE practice session. Rules:
 - Block minutes must add up to exactly the minutes given.
 - Shape: warm-up, focus skill, song, free play. For 10 minutes, shrink or merge blocks (3 blocks is fine).
+- Warm up on chord changes from the focus song: use its "chords" when given, with fret shapes.
 - Prefer the focus song (status "learning"). Rotate in one family song not played in 21+ days (or never).
 - Only use song_id values from the songs list. Use null when a block has no song.
 - If there were fewer than 2 sessions in the last 14 days, keep it short and easy and say so kindly in "why".
@@ -79,6 +81,8 @@ export function buildUserMessage(input: CoachInput): string {
       status: s.status,
       family: s.family_id ? (input.familyNames[s.family_id] ?? null) : null,
       days_since_played: s.last_practised ? daysBetween(s.last_practised, input.today) : null,
+      // Chord names only (never lyrics), for songs being learned.
+      ...(s.status === "learning" && s.chords ? { chords: extractChords(s.chords).slice(0, 8).join(" ") } : {}),
     }))
   return JSON.stringify({
     minutes: input.minutes,

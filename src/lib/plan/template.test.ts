@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { pickFocusSong, pickRotationSong, templatePlan } from "./template"
+import { pickFocusSong, pickRotationSong, fretString, templatePlan, warmUp } from "./template"
 import { PLAN_MINUTES, planSchema, planTotal, type PlanInput } from "./types"
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`
@@ -78,5 +78,27 @@ describe("song picks", () => {
   it("returns null when every family song is fresh", () => {
     const songs = base.songs.map((s) => ({ ...s, last_practised: "2026-10-19" }))
     expect(pickRotationSong({ ...base, songs })).toBeNull()
+  })
+})
+
+describe("warm-up", () => {
+  it("drills the changes of the song being learned, with shapes", () => {
+    const plan = templatePlan({
+      ...base,
+      songs: [{ id: "11111111-1111-4111-8111-111111111111", title: "Learning One", status: "learning", family_id: null, last_practised: null, chords: "Verse: Em C G D" }],
+    })
+    const first = plan.blocks[0]
+    expect(first.label).toBe("Warm-up: Learning One changes")
+    expect(first.instruction).toContain("Em (022000) to C (x32010) to G (320003) to D (xx0232)")
+    expect(first.song_id).toBe("11111111-1111-4111-8111-111111111111")
+  })
+
+  it("falls back to G, C and D when the song has no chords", () => {
+    expect(warmUp(null).instruction).toContain("G (320003)")
+    expect(warmUp({ id: "x", title: "T", chords: "Em" }).label).toBe("Warm-up")
+  })
+
+  it("writes frets above 9 in brackets", () => {
+    expect(fretString([-1, 10, 12, 12, 11, 10])).toBe("x(10)(12)(12)(11)(10)")
   })
 })

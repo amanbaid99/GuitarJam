@@ -20,6 +20,8 @@ export type SetSong = {
   family_vibe: string | null
   /** Chords as written, used to spot the Em-D-C songs. */
   chords: string | null
+  /** Last saved practice session with this song, if any. */
+  last_practised?: string | null
 }
 
 export type SetRequest = { room: string; mix: LanguageMix; minutes: number }
