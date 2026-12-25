@@ -3,11 +3,15 @@ import Link from "next/link"
 import type { SongStatus } from "@/lib/domain"
 import { DIFFICULTY_LABEL, STATUS_LABEL, STYLE_LABEL, type Song } from "@/lib/songs"
 
+/**
+ * One look per status, used on song cards and the song page. Accent is kept
+ * for actions, so status runs from outlined grey to solid green.
+ */
 export const STATUS_TONE: Record<SongStatus, string> = {
-  want_to_learn: "bg-surface-2 text-muted",
-  learning: "bg-accent/15 text-accent",
-  can_play: "bg-ok/15 text-ok",
-  polished: "bg-ok text-bg",
+  want_to_learn: "border border-field-border text-muted",
+  learning: "border border-transparent bg-surface-2 text-fg",
+  can_play: "border border-transparent bg-ok/15 text-ok",
+  polished: "border border-transparent bg-ok text-bg",
 }
 
 type Props = {

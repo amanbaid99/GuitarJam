@@ -23,7 +23,8 @@ Stack: Next.js 16 (App Router, Cache Components) + TypeScript + Tailwind 4, Neon
 - [x] Song page: your lyrics with chords above the words, Save as my version, practice history
 - [x] Songs: Show and Sort dropdowns (A to Z by default; family, key, least played, difficulty)
 - [x] Invite only: Request access on sign-in, owner approves in Settings > Members
-- [x] Songs is the home screen; tabs are Songs, Sets, Add, Practice, Metronome, Settings. Progress and session logging hidden for now
+- [x] Songs is the home screen; tabs are Songs, Sets, Add, Practice, Settings. The metronome sits at the bottom of Practice (and at /metronome). Progress and session logging hidden for now
+- [x] Design pass: one main action per screen (Add is a plain tab), chip filters with a Select mode for tagging, jam extras under Customize, performance mode display options behind one Aa button with the same exit everywhere, readable screen-awake label and End of set, one look per song status, 3:1 input edges and darker light-mode green
 - [ ] Step 10: installable app, icons, polish
 
 ## Run locally

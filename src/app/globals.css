@@ -7,6 +7,8 @@
   --surface: #171a1f;
   --surface-2: #20242b;
   --border: #2c313a;
+  /* Edges of inputs and selects: at least 3:1 against the page and cards. */
+  --field-border: #5f6774;
   --fg: #eef0f3;
   --muted: #9aa3ae;
   --danger: #ff7b72;
@@ -21,10 +23,11 @@
   --surface: #f6f6f7;
   --surface-2: #ececef;
   --border: #dcdce1;
+  --field-border: #878c95;
   --fg: #16181c;
   --muted: #5d636c;
   --danger: #c0392b;
-  --ok: #1e8a4c;
+  --ok: #166a39;
   --accent: var(--accent-on-light);
   --accent-fg: #ffffff;
   color-scheme: light;
@@ -35,10 +38,11 @@
   --surface: #f9f3e7;
   --surface-2: #e6dac2;
   --border: #d5c6a8;
+  --field-border: #8f7f62;
   --fg: #2b2218;
   --muted: #6c5d48;
   --danger: #b23a2b;
-  --ok: #2e7d46;
+  --ok: #226239;
   --accent: var(--accent-on-light);
   --accent-fg: #ffffff;
   color-scheme: light;
@@ -58,6 +62,7 @@
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-border: var(--border);
+  --color-field-border: var(--field-border);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-accent: var(--accent);
@@ -84,7 +89,15 @@ body {
     @apply inline-flex min-h-12 items-center justify-center rounded-2xl border border-border px-5 text-base font-medium text-fg transition active:scale-[0.98] disabled:opacity-60;
   }
   .field {
-    @apply min-h-14 w-full rounded-2xl border border-border bg-surface px-4 text-lg text-fg outline-none placeholder:text-muted focus:border-accent;
+    @apply min-h-14 w-full rounded-2xl border border-field-border bg-surface px-4 text-lg text-fg outline-none placeholder:text-muted focus:border-accent;
+  }
+  /* Compact dropdown (sort, jump to song). */
+  .select {
+    @apply min-h-11 rounded-xl border border-field-border bg-surface px-2 text-fg;
+  }
+  /* Filter and toggle chips: outlined, accent when pressed. */
+  .chip {
+    @apply inline-flex min-h-11 items-center justify-center rounded-2xl border border-border px-4 text-sm font-medium text-fg transition active:scale-[0.98] disabled:opacity-60 aria-pressed:border-accent aria-pressed:text-accent;
   }
   .card {
     @apply rounded-3xl border border-border bg-surface p-5;

@@ -243,7 +243,7 @@ function PlanRunner({
             <div className="mt-2 flex flex-col items-start gap-1">
               <span
                 className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
-                  source === "ai" ? "bg-accent/15 text-accent" : "bg-surface-2 text-muted"
+                  source === "ai" ? "bg-accent/15 text-fg" : "bg-surface-2 text-muted"
                 }`}
               >
                 {source === "ai" ? "✦ AI coach" : "Built-in plan"}
@@ -269,8 +269,8 @@ function PlanRunner({
             <>
               <p className="text-muted">{loggedMinutes} min · {songIds.length} {songIds.length === 1 ? "song" : "songs"}</p>
               <div className="grid grid-cols-2 gap-2" aria-label="How did it go?">
-                <button type="button" aria-pressed={rating === "rough"} onClick={() => setRating(rating === "rough" ? undefined : "rough")} className="btn-ghost px-2 text-sm aria-pressed:border-accent aria-pressed:text-accent">Needs work</button>
-                <button type="button" aria-pressed={rating === "great"} onClick={() => setRating(rating === "great" ? undefined : "great")} className="btn-ghost px-2 text-sm aria-pressed:border-accent aria-pressed:text-accent">Ready to play</button>
+                <button type="button" aria-pressed={rating === "rough"} onClick={() => setRating(rating === "rough" ? undefined : "rough")} className="chip px-2">Needs work</button>
+                <button type="button" aria-pressed={rating === "great"} onClick={() => setRating(rating === "great" ? undefined : "great")} className="chip px-2">Ready to play</button>
               </div>
               {saveError && <p role="alert" className="text-danger">{saveError}</p>}
               <button type="button" onClick={save} disabled={saving} className="btn-primary">{saving ? "Saving…" : "Save session"}</button>

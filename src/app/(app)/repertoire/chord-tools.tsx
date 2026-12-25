@@ -127,7 +127,7 @@ export function ChordTools({ chords, lyrics, keyCapo, familyKey, savedTranspose,
                   <button
                     type="button"
                     onClick={() => setCapo(suggestion.capo)}
-                    className="min-h-11 rounded-full bg-accent/15 px-4 text-sm font-medium text-accent"
+                    className="btn-ghost min-h-11 px-4 text-sm"
                   >
                     {suggestion.capo === 0 ? "Try no capo" : `Try capo ${suggestion.capo}`}: {suggestion.openShapes} of{" "}
                     {suggestion.total} open shapes

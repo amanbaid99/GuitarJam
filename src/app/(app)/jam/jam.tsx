@@ -51,30 +51,17 @@ export function Jam({ songs, accountId }: { songs: ReadySong[]; accountId: strin
             setMode(item)
             setOpener("")
             setSaveResult({})
-          }} className="btn-ghost px-2 aria-pressed:border-accent aria-pressed:text-accent">{LANGUAGE_LABEL[item]}</button>
+          }} className="chip min-h-12 px-2">{LANGUAGE_LABEL[item]}</button>
         ))}
       </div>
       {active ? (
         <section className="card flex flex-col gap-4">
           <div>
-            <p className="text-sm font-semibold text-accent">Opener</p>
+            <p className="text-sm font-semibold text-muted">Opener</p>
             <h2 className="text-2xl font-bold">{active.title}</h2>
             <p className="text-sm text-muted">{active.play}</p>
           </div>
           <button type="button" onClick={() => setPlaying(true)} className="btn-primary">Play jam</button>
-          <label className="flex flex-col gap-1 text-sm text-muted">
-            Change opener
-            <select value={active.id} disabled={saving} onChange={(event) => {
-              setOpener(event.target.value)
-              setSaveResult({})
-            }} className="field">
-              {available.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}
-            </select>
-          </label>
-          <button type="button" aria-pressed={pinned[mode] === active.id} className="btn-ghost"
-            onClick={() => store.set({ ...pinned, [mode]: pinned[mode] === active.id ? undefined : active.id })}>
-            {pinned[mode] === active.id ? "Unpin opener" : "Pin opener on this device"}
-          </button>
           {queue.length > 1 && (
             <div className="border-t border-border pt-3">
               <h3 className="mb-2 text-sm font-semibold text-muted">Up next</h3>
@@ -88,20 +75,37 @@ export function Jam({ songs, accountId }: { songs: ReadySong[]; accountId: strin
               </ol>
             </div>
           )}
-          <details className="rounded-xl border border-border p-3">
-            <summary className="cursor-pointer font-medium">Save this order as a set</summary>
-            <form action={saveJam} className="mt-3 flex flex-col gap-2">
-              <input name="name" value={saveName} onChange={(event) => setSaveName(event.target.value)} maxLength={60}
-                required aria-label="Set name" placeholder={`${LANGUAGE_LABEL[mode]} jam`} className="field" />
-              <button type="submit" disabled={saving || !saveName.trim()} className="btn-ghost">Save set</button>
-              {saveResult.error && <p role="alert" className="text-sm text-danger">{saveResult.error}</p>}
-              {saveResult.id && <Link href={`/perform/set/${saveResult.id}`} className="text-accent">Open saved set</Link>}
-            </form>
+          <details className="border-t border-border pt-3">
+            <summary className="cursor-pointer py-2 font-medium">Customize</summary>
+            <div className="mt-2 flex flex-col gap-4">
+              <label className="flex flex-col gap-1 text-sm text-muted">
+                Opener
+                <select value={active.id} disabled={saving} onChange={(event) => {
+                  setOpener(event.target.value)
+                  setSaveResult({})
+                }} className="field">
+                  {available.map((song) => <option key={song.id} value={song.id}>{song.title}</option>)}
+                </select>
+              </label>
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
+                <input type="checkbox" checked={pinned[mode] === active.id} className="h-5 w-5 accent-[var(--accent)]"
+                  onChange={() => store.set({ ...pinned, [mode]: pinned[mode] === active.id ? undefined : active.id })} />
+                Always open with this song on this device
+              </label>
+              <form action={saveJam} className="flex flex-col gap-2">
+                <label htmlFor="jam-set-name" className="text-sm text-muted">Save this order as a set</label>
+                <input id="jam-set-name" name="name" value={saveName} onChange={(event) => setSaveName(event.target.value)} maxLength={60}
+                  required placeholder={`${LANGUAGE_LABEL[mode]} jam`} className="field" />
+                <button type="submit" disabled={saving || !saveName.trim()} className="btn-ghost">{saving ? "Saving..." : "Save set"}</button>
+                {saveResult.error && <p role="alert" className="text-sm text-danger">{saveResult.error}</p>}
+                {saveResult.id && <Link href={`/perform/set/${saveResult.id}`} className="text-accent underline underline-offset-4">Open saved set</Link>}
+              </form>
+            </div>
           </details>
         </section>
       ) : (
         <section className="card flex flex-col gap-3">
-          <p>{songs.length ? `No ${LANGUAGE_LABEL[mode]} songs tagged and ready to play.` : "Mark a few songs Can play or Polished to start a jam."}</p>
+          <p>{songs.length ? `None of the songs you know are tagged ${LANGUAGE_LABEL[mode]} yet.` : "Mark a few songs Can play or Polished (songs you know) to start a jam."}</p>
           <Link href={songs.length ? "/repertoire?tag=1" : "/repertoire"} className="btn-primary">{songs.length ? "Tag songs" : "Go to Songs"}</Link>
           {songs.length > 0 && <button type="button" onClick={() => { setMode("mixed"); setOpener("") }} className="btn-ghost">Play a mixed jam</button>}
         </section>

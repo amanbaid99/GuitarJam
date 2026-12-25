@@ -111,7 +111,7 @@ export function SetEditor({ draft, songs, sourceNote, onSaved, onCancel }: Props
   return (
     <div className="flex flex-col gap-4">
       {!draft.id && (
-        <p className="rounded-2xl bg-accent/15 px-4 py-3 text-sm font-medium text-accent" role="status">
+        <p className="rounded-2xl bg-accent/15 px-4 py-3 text-sm font-medium text-fg" role="status">
           {draft.song_ids.length === 0
             ? "Your own set: name it, tap songs to add them, then Save set."
             : "Not saved yet. Check the order, then tap Save set."}
@@ -250,12 +250,12 @@ export function SetEditor({ draft, songs, sourceNote, onSaved, onCancel }: Props
                   onClick={() => setIds((list) => [...list, s.id])}
                   className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left hover:bg-surface-2"
                 >
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 font-bold text-accent">
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent/15 font-bold text-fg">
                     +
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium">{s.title}</span>
-                    <span className="block truncate text-xs text-muted">{s.family_name ?? "No family"}</span>
+                    <span className="block truncate text-xs text-muted">{s.family_name ?? "No group"}</span>
                   </span>
                 </button>
               </li>

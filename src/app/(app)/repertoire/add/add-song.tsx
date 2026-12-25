@@ -276,7 +276,7 @@ function ScreenshotImport({ families }: Props) {
     return (
       <div className="flex flex-col gap-3">
         <p className="text-sm text-muted">
-          Found {stage.songs.length} song{stage.songs.length === 1 ? "" : "s"}. Check each one before saving. The family
+          Found {stage.songs.length} song{stage.songs.length === 1 ? "" : "s"}. Check each one before saving. The group
           is suggested from the chords by the app, not the AI.
         </p>
         {stage.songs.map((s, i) => (

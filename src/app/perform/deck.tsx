@@ -6,7 +6,7 @@ import { LyricsView } from "@/components/lyrics-view"
 import { LANGUAGE_LABEL, SONG_LANGUAGES, type SongLanguage } from "@/lib/song-languages"
 import { extractChords } from "@/lib/theory"
 import { downloadSet } from "./download-set"
-import { useWakeLock } from "@/lib/use-wake-lock"
+import { useWakeLock, type WakeState } from "@/lib/use-wake-lock"
 
 export type DeckSong = {
   id: string
@@ -40,6 +40,8 @@ export function Deck({ title, songs, backHref, downloadable = false, onExit, jam
   const wake = useWakeLock()
   const [compact, setCompact] = useState(false)
   const [large, setLarge] = useState(true)
+  const [display, setDisplay] = useState(false)
+  const wakeLabel = useWakeLabel(wake)
 
   const goTo = useCallback(
     (i: number) => {
@@ -94,61 +96,59 @@ export function Deck({ title, songs, backHref, downloadable = false, onExit, jam
   return (
     <main className="fixed inset-0 flex flex-col bg-bg text-fg">
       <header
-        className="flex items-center gap-3 px-3"
+        className="flex items-center gap-2 px-3"
         style={{ paddingTop: "max(env(safe-area-inset-top), 0.5rem)" }}
       >
-        {onExit ? (
-          <button type="button" onClick={onExit} className="btn-ghost min-h-11 px-3 text-sm">Exit jam</button>
-        ) : (
-          <Link
-            href={backHref}
-            aria-label="Exit performance mode"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-muted"
-          >
-            <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
-              <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
-            </svg>
-          </Link>
-        )}
-        <div className="min-w-0 flex-1 truncate text-sm text-muted">{title}</div>
-        <div className="shrink-0 text-sm tabular-nums text-muted" aria-live="polite">
-          {index + 1} / {songs.length}
+        <ExitButton onExit={onExit} backHref={backHref} label={jam ? "Exit jam" : "Exit performance mode"} />
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm text-muted">{title}</div>
+          <div className="flex items-center gap-1.5 text-xs text-muted" aria-live="polite">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 shrink-0 rounded-full ${wake === "on" ? "bg-ok" : wakeLabel ? "bg-danger" : "bg-border"}`}
+            />
+            <span className="tabular-nums">{index + 1} / {songs.length}</span>
+            {wakeLabel && <span>· {wakeLabel}</span>}
+          </div>
         </div>
-        <span
-          className={`h-2.5 w-2.5 shrink-0 rounded-full ${wake === "on" ? "bg-ok" : "bg-border"}`}
-          title={
-            wake === "on"
-              ? "Screen will stay on"
-              : wake === "unsupported"
-                ? "This browser cannot keep the screen on"
-                : "Screen may sleep"
-          }
-          aria-label={wake === "on" ? "Screen will stay on" : "Screen may sleep"}
-        />
+        <button
+          type="button"
+          onClick={() => setDisplay(!display)}
+          aria-expanded={display}
+          aria-controls="deck-display"
+          aria-label="Display options"
+          className="chip h-12 w-12 shrink-0 px-0 text-lg font-semibold aria-expanded:border-accent aria-expanded:text-accent"
+        >
+          Aa
+        </button>
       </header>
 
-      <div className="flex flex-wrap gap-2 border-b border-border px-3 py-2" aria-label="Chart display">
-        <button type="button" onClick={() => setCompact(!compact)} aria-pressed={compact} className="btn-ghost min-h-11 px-2.5 text-sm aria-pressed:border-accent aria-pressed:text-accent">
-          Chord cues
-        </button>
-        <button type="button" onClick={() => setLarge(!large)} aria-pressed={large} className="btn-ghost min-h-11 px-2.5 text-sm aria-pressed:border-accent aria-pressed:text-accent">
-          Large text
-        </button>
-        {downloadable && <button type="button" className="btn-ghost min-h-11 px-2.5 text-sm aria-pressed:border-accent aria-pressed:text-accent" onClick={() => downloadSet(title, songs)}>Save offline</button>}
-      </div>
-      {jam && songs.length > 1 && (
-        <label className="flex items-center gap-2 px-3 py-2 text-sm text-muted">
-          <span className="shrink-0">Jump to song</span>
-          <select className="min-h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface px-2 text-fg"
-            value={index} onChange={(event) => goTo(Number(event.target.value))}>
-            {[...SONG_LANGUAGES, null].map((language) => {
-              const options = songs.flatMap((song, position) => (song.language ?? null) === language
-                ? [<option key={song.id} value={position}>{position + 1}. {song.title}</option>]
-                : [])
-              return options.length > 0 && <optgroup key={language ?? "untagged"} label={language ? LANGUAGE_LABEL[language] : "Untagged"}>{options}</optgroup>
-            })}
-          </select>
-        </label>
+      {display && (
+        <div id="deck-display" className="flex flex-col gap-2 border-b border-border px-3 py-2">
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Chart display">
+            <button type="button" onClick={() => setCompact(!compact)} aria-pressed={compact} className="chip px-3">
+              Chord cues
+            </button>
+            <button type="button" onClick={() => setLarge(!large)} aria-pressed={large} className="chip px-3">
+              Large text
+            </button>
+            {downloadable && <button type="button" className="btn-ghost min-h-11 px-3 text-sm" onClick={() => downloadSet(title, songs)}>Save offline</button>}
+          </div>
+          {jam && songs.length > 1 && (
+            <label className="flex items-center gap-2 text-sm text-muted">
+              <span className="shrink-0">Jump to song</span>
+              <select className="select min-w-0 flex-1"
+                value={index} onChange={(event) => goTo(Number(event.target.value))}>
+                {[...SONG_LANGUAGES, null].map((language) => {
+                  const options = songs.flatMap((song, position) => (song.language ?? null) === language
+                    ? [<option key={song.id} value={position}>{position + 1}. {song.title}</option>]
+                    : [])
+                  return options.length > 0 && <optgroup key={language ?? "untagged"} label={language ? LANGUAGE_LABEL[language] : "Untagged"}>{options}</optgroup>
+                })}
+              </select>
+            </label>
+          )}
+        </div>
       )}
       <div
         ref={scroller}
@@ -200,23 +200,64 @@ export function Deck({ title, songs, backHref, downloadable = false, onExit, jam
         >
           Previous
         </button>
-        <button
-          type="button"
-          onClick={() => goTo(index + 1)}
-          disabled={index === songs.length - 1}
-          className="btn-primary min-h-16 min-w-0 px-3 disabled:opacity-30"
-        >
-          {index < songs.length - 1 ? (
+        {index < songs.length - 1 ? (
+          <button
+            type="button"
+            onClick={() => goTo(index + 1)}
+            className="btn-primary min-h-16 min-w-0 px-3"
+          >
             <span className="flex min-w-0 flex-col items-center leading-tight">
               <span>Next</span>
               <span className="w-full truncate text-sm font-medium opacity-80">{songs[index + 1].title}</span>
               {capoChange && <span className="text-xs">{nextCapo ? `Move capo to ${nextCapo}` : "Remove capo"}</span>}
             </span>
-          ) : (
-            "Last song"
-          )}
-        </button>
+          </button>
+        ) : onExit ? (
+          <button type="button" onClick={onExit} className="btn-ghost min-h-16 text-lg">
+            {songs.length > 1 ? "End of set" : "Done"}
+          </button>
+        ) : (
+          <Link href={backHref} className="btn-ghost min-h-16 text-lg">
+            {songs.length > 1 ? "End of set" : "Done"}
+          </Link>
+        )}
       </nav>
     </main>
   )
+}
+
+/** The same close button in every mode: an X in the top corner. */
+function ExitButton({ onExit, backHref, label }: { onExit?: () => void; backHref: string; label: string }) {
+  const className = "flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-muted"
+  const icon = (
+    <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden="true">
+      <path d="M6 6l12 12M18 6 6 18" strokeLinecap="round" />
+    </svg>
+  )
+  return onExit ? (
+    <button type="button" onClick={onExit} aria-label={label} className={className}>{icon}</button>
+  ) : (
+    <Link href={backHref} aria-label={label} className={className}>{icon}</Link>
+  )
+}
+
+/**
+ * Words for the screen-awake state, since a coloured dot alone means nothing
+ * on a phone. "Screen stays on" shows for a few seconds, then hides; a warning
+ * stays up when the screen may sleep (after a moment, so it does not flash
+ * while the lock is being taken).
+ */
+function useWakeLabel(wake: WakeState): string | null {
+  const [label, setLabel] = useState<string | null>(null)
+  useEffect(() => {
+    const timers: ReturnType<typeof setTimeout>[] = []
+    if (wake === "on") {
+      timers.push(setTimeout(() => setLabel("Screen stays on"), 0))
+      timers.push(setTimeout(() => setLabel(null), 4000))
+    } else {
+      timers.push(setTimeout(() => setLabel("Screen may sleep"), wake === "unsupported" ? 0 : 1500))
+    }
+    return () => timers.forEach(clearTimeout)
+  }, [wake])
+  return label
 }

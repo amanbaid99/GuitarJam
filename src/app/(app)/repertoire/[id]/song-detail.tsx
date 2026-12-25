@@ -10,6 +10,7 @@ import { STATUS_LABEL, type Family, type Song } from "@/lib/songs"
 import { deleteSong, markVerified, saveLyrics, saveMyVersion, setSongStatus } from "../actions"
 import { ChordTools } from "../chord-tools"
 import { SongEditForm } from "../song-edit-form"
+import { STATUS_TONE } from "../song-card"
 
 type Props = { song: Song; families: Family[] }
 
@@ -52,7 +53,7 @@ export function SongDetail({ song, families }: Props) {
         </button>
       </div>
 
-      <div role="group" aria-label="Status" className="grid grid-cols-4 gap-1 rounded-2xl bg-surface p-1">
+      <div role="group" aria-label="Status" className="grid grid-cols-2 gap-1 rounded-2xl bg-surface p-1">
         {SONG_STATUSES.map((s) => (
           <button
             key={s}
@@ -60,8 +61,8 @@ export function SongDetail({ song, families }: Props) {
             aria-pressed={s === status}
             disabled={pending}
             onClick={() => changeStatus(s)}
-            className={`min-h-12 rounded-xl px-1 text-xs leading-tight font-semibold ${
-              s === status ? "bg-accent text-accent-fg" : "text-muted"
+            className={`min-h-12 rounded-xl px-2 text-sm leading-tight font-semibold ${
+              s === status ? STATUS_TONE[s] : "border border-transparent text-muted"
             }`}
           >
             {STATUS_LABEL[s]}
@@ -157,8 +158,8 @@ function LyricsEditor({ song, onDone }: { song: Song; onDone: () => void }) {
     <section className="card flex flex-col gap-3" aria-label="Edit lyrics">
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-semibold">Lyrics</h2>
-        <button type="button" onClick={() => setPreview((p) => !p)} className="min-h-11 px-2 text-sm text-accent">
-          {preview ? "Edit" : "Preview"}
+        <button type="button" onClick={() => setPreview((p) => !p)} aria-pressed={preview} className="chip">
+          Preview
         </button>
       </div>
       <p className="text-xs whitespace-pre-line text-muted">{LYRICS_HELP}</p>

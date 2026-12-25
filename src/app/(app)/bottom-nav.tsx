@@ -7,7 +7,7 @@ import { useState } from "react"
 const TABS = [
   { href: "/repertoire", label: "Songs", icon: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
   { href: "/sets", label: "Sets", icon: "M4 6h16M4 12h16M4 18h10" },
-  { href: "/repertoire/add", label: "Add", icon: "M12 5v14M5 12h14", primary: true },
+  { href: "/repertoire/add", label: "Add", icon: "M12 5v14M5 12h14" },
   { href: "/practice", label: "Practice", icon: "M9 4h6M12 4v3m7 6a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-7-3v3l2 2" },
   {
     href: "/settings",
@@ -52,30 +52,23 @@ export function NavBar({
       <ul className="mx-auto grid max-w-xl grid-cols-5">
         {TABS.map((tab) => {
           const active = tab.href === current
-          const primary = "primary" in tab && tab.primary
           return (
             <li key={tab.href}>
               <Link
                 href={tab.href}
                 onClick={() => onTap?.(tab.href)}
                 aria-current={active ? "page" : undefined}
-                className={`flex min-h-16 touch-manipulation flex-col items-center justify-center gap-1 text-[11px] font-medium select-none ${
+                className={`flex min-h-16 touch-manipulation flex-col items-center justify-center gap-1 text-xs font-medium select-none ${
                   active ? "text-accent" : "text-muted"
                 }`}
               >
-                <span
-                  className={
-                    primary
-                      ? "flex h-8 w-8 items-center justify-center rounded-full bg-accent text-accent-fg"
-                      : "flex h-6 w-6 items-center justify-center"
-                  }
-                >
+                <span className="flex h-6 w-6 items-center justify-center">
                   <svg
                     viewBox="0 0 24 24"
-                    className={primary ? "h-5 w-5" : "h-6 w-6"}
+                    className="h-6 w-6"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={primary ? 2.4 : 1.8}
+                    strokeWidth={1.8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"

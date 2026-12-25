@@ -28,6 +28,13 @@ export function RepertoireView({ families, songs, initiallyTagging = false }: { 
   const groups = sortSongs(visible, families, sort)
   const untagged = songs.filter((song) => !song.language).length
 
+  function stopTagging() {
+    setTagging(false)
+    setSelected([])
+    setMessage("")
+    if (language === "untagged") setLanguage("all")
+  }
+
   function apply(next: SongLanguage | null) {
     setMessage("")
     startTransition(async () => {
@@ -42,34 +49,27 @@ export function RepertoireView({ families, songs, initiallyTagging = false }: { 
     <div className="flex flex-col gap-4">
       <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
         placeholder="Search title or artist" aria-label="Search songs" className="field" />
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Song language">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter songs">
         {FILTERS.map(([value, label]) => (
           <button type="button" key={value} onClick={() => setLanguage(value)} aria-pressed={language === value}
-            className="btn-ghost min-h-11 px-4 text-sm aria-pressed:border-accent aria-pressed:text-accent">{label}</button>
+            className="chip">{label}</button>
         ))}
         {tagging && <button type="button" onClick={() => setLanguage("untagged")} aria-pressed={language === "untagged"}
-          className="btn-ghost min-h-11 px-4 text-sm aria-pressed:border-accent aria-pressed:text-accent">Untagged ({untagged})</button>}
-      </div>
-      <div className="flex flex-wrap items-center justify-between gap-x-2 text-sm">
-        <label className="flex min-h-11 cursor-pointer items-center gap-2">
-          <input type="checkbox" checked={known} onChange={(event) => setKnown(event.target.checked)} className="h-4 w-4 accent-[var(--accent)]" />
-          Songs I know
-        </label>
-        <button type="button" disabled={pending} onClick={() => {
-          setTagging(!tagging)
-          setSelected([])
-          setMessage("")
-          if (tagging && language === "untagged") setLanguage("all")
-        }} className="min-h-11 text-accent">{tagging ? "Done tagging" : "Tag songs"}</button>
+          className="chip">Untagged ({untagged})</button>}
+        <button type="button" onClick={() => setKnown(!known)} aria-pressed={known} className="chip">Songs I know</button>
       </div>
       {tagging ? (
-        <section className="sticky top-2 z-10 card flex flex-col gap-2 bg-surface">
+        <section className="sticky top-2 z-10 card flex flex-col gap-3 bg-surface" aria-label="Tag songs">
           <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
             <p>{selected.length ? `${selected.length} selected` : "Select songs to tag"}</p>
-            <button type="button" className="min-h-11 text-accent" disabled={pending || !visible.length}
-              onClick={() => setSelected(visible.map((song) => song.id))}>Select shown ({visible.length})</button>
+            <div className="flex gap-2">
+              <button type="button" className="btn-ghost min-h-11 px-3 text-sm" disabled={pending || !visible.length}
+                onClick={() => setSelected(visible.map((song) => song.id))}>Select all ({visible.length})</button>
+              <button type="button" className="btn-ghost min-h-11 px-3 text-sm" disabled={pending} onClick={stopTagging}>Done</button>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
+            <span className="flex min-h-11 items-center text-sm text-muted">Tag as</span>
             {SONG_LANGUAGES.map((item) => <button key={item} type="button" disabled={pending || !selected.length}
               onClick={() => apply(item)} className="btn-ghost min-h-11 px-3 text-sm">{LANGUAGE_LABEL[item]}</button>)}
             <button type="button" disabled={pending || !selected.length} onClick={() => apply(null)}
@@ -80,13 +80,16 @@ export function RepertoireView({ families, songs, initiallyTagging = false }: { 
       ) : (
         <div className="flex items-center justify-between gap-2 text-sm text-muted">
           <span>{visible.length} {visible.length === 1 ? "song" : "songs"}</span>
-          <select aria-label="Sort songs" value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}
-            className="min-h-11 rounded-xl border border-border bg-surface px-2 text-fg">
-            <option value="az">A to Z</option><option value="recent">Least played</option><option value="key">Playing key</option>
-          </select>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setTagging(true)} className="btn-ghost min-h-11 px-3 text-sm">Select</button>
+            <select aria-label="Sort songs" value={sort} onChange={(event) => setSort(event.target.value as typeof sort)}
+              className="select">
+              <option value="az">A to Z</option><option value="recent">Least played</option><option value="key">Playing key</option>
+            </select>
+          </div>
         </div>
       )}
-      {!visible.length && <p className="card text-muted">No songs match. Try All or clear your search.</p>}
+      {!visible.length && <p className="card text-muted">No songs match. Try All, turn off Songs I know, or clear your search.</p>}
       {groups.map((group) => (
         <section key={group.label ?? "songs"} className="flex flex-col gap-2">
           {group.label && <h2 className="px-1 text-sm font-semibold text-muted">{group.label}</h2>}

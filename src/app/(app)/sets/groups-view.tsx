@@ -72,11 +72,21 @@ export function GroupsView({ groups, other, waiting }: Props) {
               <p className="text-sm text-muted">No songs yet. Songs join when their chords fit this key.</p>
             )}
             {known.length > 0 && (
-              <div className="space-y-1 text-sm text-muted">
-                <p>{known.length} ready to play{capos.length > 1 ? ` · Capo changes (${capos.join(", ")})` : capos[0] ? ` · Capo ${capos[0]}` : " · No capo"}</p>
-                {known.length > 1 && shared.length > 0 && <p>Shared shapes · {shared.join(" · ")}</p>}
-                {outside.length > 0 && <p>Outside the group key · {outside.join(" · ")}</p>}
-                <Link href={`/perform/family/${g.id}?known=1`} className="btn-primary mt-2 w-full">Play songs I know</Link>
+              <div className="flex flex-col gap-2 rounded-2xl bg-surface-2 p-3">
+                <p className="text-sm font-semibold">
+                  {known.length} song{known.length === 1 ? "" : "s"} you know
+                  <span className="font-normal text-muted">
+                    {capos.length > 1 ? ` · capo changes (${capos.join(", ")})` : capos[0] ? ` · capo ${capos[0]}` : " · no capo"}
+                  </span>
+                </p>
+                {known.length > 1 && shared.length > 0 && (
+                  <p className="text-sm">
+                    <span className="text-muted">Shared shapes </span>
+                    <span className="font-mono font-semibold">{shared.join(" · ")}</span>
+                  </p>
+                )}
+                {outside.length > 0 && <p className="text-xs text-muted">Also uses {outside.join(" · ")} (outside the group key)</p>}
+                <Link href={`/perform/family/${g.id}?known=1`} className="btn-primary mt-1 w-full">Play songs I know</Link>
               </div>
             )}
             <div className="grid grid-cols-2 gap-2">
