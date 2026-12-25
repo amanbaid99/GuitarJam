@@ -4,19 +4,32 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useState } from "react"
 
-const TABS = [
-  { href: "/repertoire", label: "Songs", icon: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" },
-  { href: "/sets", label: "Sets", icon: "M4 6h16M4 12h16M4 18h10" },
-  { href: "/repertoire/add", label: "Add", icon: "M12 5v14M5 12h14" },
-  { href: "/practice", label: "Practice", icon: "M9 4h6M12 4v3m7 6a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-7-3v3l2 2" },
-  {
-    href: "/settings",
-    label: "Settings",
-    icon: "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-2-1.2L14.5 3h-4l-.4 2.6a7.3 7.3 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.3 7.3 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z",
-  },
-] as const
+// Each tab: an outline icon, plus what changes when it is the current tab
+// (a filled shape, hands drawn back in the page colour, or a heavier line).
+type Tab = { href: string; label: string; icon: string; fill?: string; knockout?: string; evenOdd?: boolean }
 
-/** The tab whose path is the longest match ("/repertoire/add" beats "/repertoire"). */
+const GEAR =
+  "M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm7.4-3a7.4 7.4 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7.3 7.3 0 0 0-2-1.2L14.5 3h-4l-.4 2.6a7.3 7.3 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7.4 7.4 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7.3 7.3 0 0 0 2 1.2l.4 2.6h4l.4-2.6a7.3 7.3 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2Z"
+
+const TABS: readonly Tab[] = [
+  {
+    href: "/repertoire",
+    label: "Songs",
+    icon: "M9 18V5l12-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+    fill: "M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm12-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z",
+  },
+  { href: "/sets", label: "Sets", icon: "M4 6h16M4 12h16M4 18h10" },
+  {
+    href: "/practice",
+    label: "Practice",
+    icon: "M9 4h6M12 4v3m7 6a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-7-3v3l2 2",
+    fill: "M19 13a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z",
+    knockout: "M12 10v3l2 2",
+  },
+  { href: "/settings", label: "Settings", icon: GEAR, fill: GEAR, evenOdd: true },
+]
+
+/** The tab whose path is the longest match ("/repertoire/42" lights up Songs). */
 function activeHref(pathname: string | null): string | null {
   if (!pathname) return null
   const matches = TABS.filter((t) => pathname === t.href || pathname.startsWith(`${t.href}/`))
@@ -49,7 +62,7 @@ export function NavBar({
       className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-bg/95 backdrop-blur"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <ul className="mx-auto grid max-w-xl grid-cols-5">
+      <ul className="mx-auto grid max-w-xl grid-cols-4">
         {TABS.map((tab) => {
           const active = tab.href === current
           return (
@@ -68,12 +81,16 @@ export function NavBar({
                     className="h-6 w-6"
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={1.8}
+                    strokeWidth={active && !tab.fill ? 2.4 : 1.8}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     aria-hidden="true"
                   >
+                    {active && tab.fill && (
+                      <path d={tab.fill} fill="currentColor" fillRule={tab.evenOdd ? "evenodd" : undefined} stroke="none" />
+                    )}
                     <path d={tab.icon} />
+                    {active && tab.knockout && <path d={tab.knockout} stroke="var(--bg)" strokeWidth={2} />}
                   </svg>
                 </span>
                 {tab.label}

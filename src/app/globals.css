@@ -73,6 +73,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* Dynamic Type: on iPhone and iPad the root size follows the system text size
+   setting (17px at the default), and every rem size scales with it. Other
+   browsers keep their own default. The family is set on body (font-sans). */
+@supports (font: -apple-system-body) {
+  html {
+    font: -apple-system-body;
+  }
+}
+
 html,
 body {
   background: var(--bg);
@@ -83,10 +92,10 @@ body {
 @layer components {
   /* Large tap targets: you are holding a guitar. */
   .btn-primary {
-    @apply inline-flex min-h-14 items-center justify-center rounded-2xl bg-accent px-6 text-lg font-semibold text-accent-fg transition active:scale-[0.98] disabled:opacity-60;
+    @apply inline-flex min-h-14 items-center justify-center rounded-2xl bg-accent px-6 text-lg font-semibold text-accent-fg transition active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
   .btn-ghost {
-    @apply inline-flex min-h-12 items-center justify-center rounded-2xl border border-border px-5 text-base font-medium text-fg transition active:scale-[0.98] disabled:opacity-60;
+    @apply inline-flex min-h-12 items-center justify-center rounded-2xl border border-border px-5 text-base font-medium text-fg transition active:scale-[0.98] disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
   .field {
     @apply min-h-14 w-full rounded-2xl border border-field-border bg-surface px-4 text-lg text-fg outline-none placeholder:text-muted focus:border-accent;
@@ -97,7 +106,7 @@ body {
   }
   /* Filter and toggle chips: outlined, accent when pressed. */
   .chip {
-    @apply inline-flex min-h-11 items-center justify-center rounded-2xl border border-border px-4 text-sm font-medium text-fg transition active:scale-[0.98] disabled:opacity-60 aria-pressed:border-accent aria-pressed:text-accent;
+    @apply inline-flex min-h-11 items-center justify-center rounded-2xl border border-border px-4 text-sm font-medium text-fg transition active:scale-[0.98] disabled:opacity-60 aria-pressed:border-accent aria-pressed:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
   }
   .card {
     @apply rounded-3xl border border-border bg-surface p-5;

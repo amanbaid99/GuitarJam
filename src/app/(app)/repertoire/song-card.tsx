@@ -1,7 +1,6 @@
-import { LANGUAGE_LABEL } from "@/lib/song-languages"
 import Link from "next/link"
 import type { SongStatus } from "@/lib/domain"
-import { DIFFICULTY_LABEL, STATUS_LABEL, STYLE_LABEL, type Song } from "@/lib/songs"
+import { DIFFICULTY_LABEL, STATUS_LABEL, type Song } from "@/lib/songs"
 
 /**
  * One look per status, used on song cards and the song page. Accent is kept
@@ -23,10 +22,9 @@ type Props = {
 /** One song in the list. Tap to open its page. */
 export function SongCard({ song, detail }: Props) {
   const status = song.status as SongStatus
+  // Language is already a filter above the list: the card keeps what you need to play.
   const meta = [
-    song.language && LANGUAGE_LABEL[song.language],
     song.difficulty && DIFFICULTY_LABEL[song.difficulty as keyof typeof DIFFICULTY_LABEL],
-    song.style && STYLE_LABEL[song.style as keyof typeof STYLE_LABEL],
     song.key_capo,
   ].filter(Boolean)
 

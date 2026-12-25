@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"]
 export const metadata: Metadata = {
   title: { default: "My Jamm", template: "%s | My Jamm" },
   description: "Guitar practice, repertoire and sets.",
-  appleWebApp: { capable: true, title: "My Jamm", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "My Jamm", statusBarStyle: "default" },
 }
 
 export const viewport: Viewport = {

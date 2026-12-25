@@ -48,7 +48,8 @@ export function Deck({ title, songs, backHref, downloadable = false, onExit, jam
       const el = scroller.current
       if (!el) return
       const next = Math.max(0, Math.min(songs.length - 1, i))
-      el.scrollTo({ left: next * el.clientWidth, behavior: "smooth" })
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      el.scrollTo({ left: next * el.clientWidth, behavior: still ? "auto" : "smooth" })
     },
     [songs.length],
   )
@@ -164,7 +165,7 @@ export function Deck({ title, songs, backHref, downloadable = false, onExit, jam
               className="flex h-full w-full shrink-0 snap-center flex-col gap-5 overflow-y-auto px-6 pt-4 pb-8"
             >
               <div>
-                <h1 className={`font-bold leading-tight tracking-tight ${large ? "text-4xl sm:text-6xl" : "text-2xl sm:text-4xl"}`}>{song.title}</h1>
+                <h1 className={`font-black leading-[1.05] tracking-tighter ${large ? "text-4xl sm:text-6xl" : "text-2xl sm:text-4xl"}`}>{song.title}</h1>
                 <p className="mt-2 text-xl text-muted">
                   {[song.family, song.play].filter(Boolean).join(" · ")}
                 </p>

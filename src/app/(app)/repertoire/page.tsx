@@ -9,7 +9,18 @@ export const metadata = { title: "Songs" }
 export default function RepertoirePage({ searchParams }: PageProps<"/repertoire">) {
   return (
     <main className="flex flex-col gap-4">
-      <h1 className="text-3xl font-bold tracking-tight">Songs</h1>
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-3xl font-bold tracking-tight">Songs</h1>
+        <Link
+          href="/repertoire/add"
+          aria-label="Add song"
+          className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-2 text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </Link>
+      </header>
       <Suspense fallback={<ListSkeleton />}>
         <Repertoire searchParams={searchParams} />
       </Suspense>

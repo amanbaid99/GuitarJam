@@ -15,17 +15,17 @@ import {
 // Follow it as an external store so this always shows what is applied.
 function subscribe(onChange: () => void) {
   const observer = new MutationObserver(onChange)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-bg", "data-accent"] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-bg", "data-bg-choice", "data-accent"] })
   return () => observer.disconnect()
 }
 const snapshot = () => {
   const t = readTheme()
-  return `${t.bg}|${t.accent}`
+  return `${t.bg}|${t.accent}|${document.documentElement.dataset.bg ?? "black"}`
 }
-const serverSnapshot = () => `${DEFAULT_BG}|${DEFAULT_ACCENT}`
+const serverSnapshot = () => `${DEFAULT_BG}|${DEFAULT_ACCENT}|black`
 
 export function ThemePicker() {
-  const [bg, accent] = useSyncExternalStore(subscribe, snapshot, serverSnapshot).split("|")
+  const [bg, accent, painted] = useSyncExternalStore(subscribe, snapshot, serverSnapshot).split("|")
   const choice = { bg, accent } as ThemeChoice
 
   function pick(next: Partial<ThemeChoice>) {
@@ -36,7 +36,7 @@ export function ThemePicker() {
     <div className="flex flex-col gap-6">
       <fieldset className="flex flex-col gap-3">
         <legend className="mb-3 text-lg font-semibold">Background</legend>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3">
           {BACKGROUNDS.map((b) => {
             const active = choice.bg === b.id
             return (
@@ -81,7 +81,7 @@ export function ThemePicker() {
                     shows its own colour in the shade used on the current background. */}
                 <span
                   className="h-7 w-7 shrink-0 rounded-full"
-                  style={{ background: `var(--accent-on-${choice.bg === "black" ? "dark" : "light"})` }}
+                  style={{ background: `var(--accent-on-${painted === "black" ? "dark" : "light"})` }}
                   aria-hidden="true"
                 />
                 <span className="text-sm font-medium">{a.label}</span>
